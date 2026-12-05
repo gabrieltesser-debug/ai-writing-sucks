@@ -4,359 +4,198 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Writing Sucks — Open-Source Anti-AI Writing Skill</title>
-  <meta name="description" content="Strip AI slop, ChatGPT tells, and robotic rhythm from your writing—and teach your AI assistant to match your real voice." />
-  <style>
-    :root {
-      --bg: #0c0d10;
-      --surface: #14161c;
-      --surface-2: #1b1e26;
-      --border: #272b36;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #ff5a36;
-      --accent-soft: rgba(255, 90, 54, 0.14);
-      --green: #34d399;
-      --green-soft: rgba(52, 211, 153, 0.12);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: var(--text); }
-    .wrap {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 0 20px;
-    }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-      position: sticky;
-      top: 0;
-      background: rgba(12, 13, 16, 0.9);
-      backdrop-filter: blur(10px);
-      z-index: 10;
-    }
-    .nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand {
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .pill {
-      font-size: 12px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .nav-links {
-      display: flex;
-      gap: 18px;
-      font-size: 14px;
-    }
-    .nav-links a {
-      color: var(--muted);
-      text-decoration: none;
-    }
-    .nav-links a:hover { color: var(--text); }
-
-    .hero {
-      padding: 72px 0 56px;
-    }
-    .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 3.6rem);
-      line-height: 1.08;
-      letter-spacing: -0.03em;
-      margin: 0 0 18px;
-      max-width: 16ch;
-    }
-    .hero p {
-      font-size: 1.15rem;
-      color: var(--muted);
-      max-width: 60ch;
-      margin: 0 0 28px;
-    }
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn {
-      display: inline-block;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 15px;
-      text-decoration: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: #4b5563; }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover { border-color: #ff7759; }
-
-    section {
-      padding: 48px 0;
-      border-top: 1px solid var(--border);
-    }
-    h2 {
-      font-size: 1.7rem;
-      letter-spacing: -0.02em;
-      margin: 0 0 10px;
-    }
-    .sub {
-      color: var(--muted);
-      margin: 0 0 28px;
-      max-width: 64ch;
-    }
-
-    .compare {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
-    .tag {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 4px 8px;
-      border-radius: 6px;
-      margin-bottom: 12px;
-    }
-    .tag-bad { background: var(--accent-soft); color: var(--accent); }
-    .tag-good { background: var(--green-soft); color: var(--green); }
-    .quote {
-      font-size: 15px;
-      color: #e5e7eb;
-      margin: 0;
-    }
-    .quote del, .bad-word {
-      color: var(--accent);
-      text-decoration: underline wavy rgba(255, 90, 54, 0.6);
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-    }
-    .card h3 {
-      margin: 0 0 8px;
-      font-size: 1.05rem;
-    }
-    .card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14.5px;
-    }
-
-    pre {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: var(--mono);
-      font-size: 13.5px;
-      line-height: 1.5;
-      color: #e5e7eb;
-      margin: 12px 0 0;
-    }
-    code {
-      font-family: var(--mono);
-      font-size: 0.92em;
-      background: var(--surface-2);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-    pre code { background: none; padding: 0; }
-
-    .steps {
-      display: grid;
-      gap: 14px;
-    }
-    .step {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-    .step-title {
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 32px 0 48px;
-      color: var(--muted);
-      font-size: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-  </style>
+  <meta name="description" content="Strip Artificial Intelligence (AI) slop, ChatGPT tells, and robotic rhythm from your writing—and calibrate your assistant to match your real voice." />
 </head>
-<body>
-  <header>
-    <div class="wrap nav">
-      <a class="brand" href="#">
-        <span>AI Writing Sucks</span>
-        <span class="pill">Open-Source Skill</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#before-after">Before &amp; After</a>
-        <a href="#install">Install</a>
-        <a href="#use">How to Use</a>
-        <a href="#voice">Your Voice</a>
-      </nav>
-    </div>
-  </header>
+<body style="margin:0; padding:0; background-color:#F1F5F9; color:#0F172A; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased;">
 
-  <main class="wrap">
-    <section class="hero" style="border-top: none;">
-      <h1>Stop sounding like ChatGPT.</h1>
-      <p>
-        <strong>AI Writing Sucks</strong> is a portable agent skill for Antigravity, Claude Code, Claude Desktop, and Codex. It strips predictable AI buzzwords, robotic symmetry, and hollow intros, then learns how <em>you</em> actually write.
+  <div style="max-width:680px; margin:0 auto; padding:16px 12px 36px 12px;">
+
+    <!-- Hero Card -->
+    <div style="background:linear-gradient(135deg, #0B1120 0%, #1E1B4B 100%); border-radius:16px; padding:28px 22px; color:#F8FAFC; margin-bottom:16px; box-shadow:0 8px 24px rgba(15, 23, 42, 0.14);">
+      <div style="display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#22D3EE; background-color:rgba(6, 182, 212, 0.14); padding:4px 10px; border-radius:999px; margin-bottom:12px;">
+        Open-Source Agent Skill &middot; MIT License
+      </div>
+      <h1 style="margin:0 0 10px 0; font-size:28px; line-height:1.15; letter-spacing:-0.02em; color:#FFFFFF;">
+        AI Writing Sucks
+      </h1>
+      <p style="margin:0 0 18px 0; font-size:15px; color:#CBD5E1; line-height:1.55;">
+        Stop sounding like a Large Language Model (LLM). Strip predictable Artificial Intelligence (AI) buzzwords, robotic symmetry, and hollow intros—then calibrate your assistant to write in <em>your</em> actual voice.
       </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#install">Install the Skill</a>
-        <a class="btn" href="#voice">Add Your Own Voice</a>
+      <div>
+        <a href="#install" style="display:inline-block; background-color:#4F46E5; color:#FFFFFF; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:10px; margin-right:8px; margin-bottom:8px;">Install Skill</a>
+        <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks" style="display:inline-block; background-color:rgba(255,255,255,0.1); color:#F8FAFC; text-decoration:none; font-weight:600; font-size:14px; padding:10px 16px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); margin-bottom:8px;">View on GitHub</a>
       </div>
-    </section>
+    </div>
 
-    <section id="before-after">
-      <h2>Spot the difference in 5 seconds</h2>
-      <p class="sub">Readers recognize synthetic prose instantly: uniform sentence length, corporate filler, contrastive negations, and fake politeness.</p>
-      <div class="compare">
-        <div class="card">
-          <span class="tag tag-bad">Before (AI Slop)</span>
-          <p class="quote">
-            "I hope this email finds you well. In today's fast-paced landscape, it is <span class="bad-word">crucial</span> to <span class="bad-word">delve</span> into <span class="bad-word">seamless</span> workflows. It's not just about speed, it's about <span class="bad-word">leveraging</span> <span class="bad-word">robust</span> systems to <span class="bad-word">unlock</span> growth. Please do not hesitate to reach out."
-          </p>
+    <!-- Executive KPI Strip -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate; border-spacing:8px 0; margin:0 -8px 16px -8px; width:calc(100% + 16px);">
+      <tr>
+        <td width="25%" style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px 10px; text-align:center; vertical-align:top;">
+          <div style="font-size:18px; font-weight:800; color:#4F46E5; line-height:1.2;">55+</div>
+          <div style="font-size:11px; color:#475569; font-weight:600; margin-top:4px;">Research Sources</div>
+        </td>
+        <td width="25%" style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px 10px; text-align:center; vertical-align:top;">
+          <div style="font-size:18px; font-weight:800; color:#0891B2; line-height:1.2;">5-Pass</div>
+          <div style="font-size:11px; color:#475569; font-weight:600; margin-top:4px;">Anti-AI Rewrite</div>
+        </td>
+        <td width="25%" style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px 10px; text-align:center; vertical-align:top;">
+          <div style="font-size:18px; font-weight:800; color:#4F46E5; line-height:1.2;">5 Ways</div>
+          <div style="font-size:11px; color:#475569; font-weight:600; margin-top:4px;">Voice Calibration</div>
+        </td>
+        <td width="25%" style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px 10px; text-align:center; vertical-align:top;">
+          <div style="font-size:18px; font-weight:800; color:#059669; line-height:1.2;">0 Deps</div>
+          <div style="font-size:11px; color:#475569; font-weight:600; margin-top:4px;">Python Linter</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- TL;DR Card -->
+    <div style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid #4F46E5; border-radius:12px; padding:16px 18px; margin-bottom:16px;">
+      <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#4F46E5; margin-bottom:6px;">TL;DR</div>
+      <p style="margin:0; font-size:14.5px; color:#1E293B;">
+        Readers spot synthetic text in seconds—not just from words like <em>delve</em> and <em>tapestry</em>, but from uniform sentence length, 3-item lists, and fake politeness. <strong>AI Writing Sucks</strong> packages an exhaustive pattern taxonomy, platform rules, a local Command-Line Interface (CLI) linter, and personal voice calibration into one portable skill.
+      </p>
+    </div>
+
+    <!-- Before vs After -->
+    <div style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px 18px; margin-bottom:16px;">
+      <h2 style="margin:0 0 6px 0; font-size:18px; color:#0F172A;">Spot the Difference in 5 Seconds</h2>
+      <p style="margin:0 0 14px 0; font-size:13.5px; color:#475569;">Same outreach goal. One triggers instant skepticism; the other reads like a real teammate.</p>
+
+      <div style="background-color:#FEF2F2; border:1px solid #FECACA; border-radius:10px; padding:14px; margin-bottom:10px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#DC2626; margin-bottom:6px;">Before &middot; Typical AI Slop</div>
+        <p style="margin:0; font-size:14px; color:#7F1D1D;">
+          "I hope this email finds you well. In today's fast-paced landscape, it is <span style="text-decoration:underline; font-weight:600;">crucial</span> to <span style="text-decoration:underline; font-weight:600;">delve</span> into <span style="text-decoration:underline; font-weight:600;">seamless</span> workflows. It's not just about speed—it's about <span style="text-decoration:underline; font-weight:600;">leveraging</span> <span style="text-decoration:underline; font-weight:600;">robust</span> systems to <span style="text-decoration:underline; font-weight:600;">unlock</span> growth. Please do not hesitate to reach out."
+        </p>
+      </div>
+
+      <div style="background-color:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:14px;">
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:#059669; margin-bottom:6px;">After &middot; Human Rewrite</div>
+        <p style="margin:0; font-size:14px; color:#064E3B;">
+          "Quick question on the Q3 rollout. Our current handoff takes three days, and I think we can cut it to one if we automate the intake step. Worth a 15-minute call Thursday?"
+        </p>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Sequence -->
+    <div id="install" style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px 18px; margin-bottom:16px;">
+      <h2 style="margin:0 0 6px 0; font-size:18px; color:#0F172A;">How to Install &amp; Calibrate in Order</h2>
+      <p style="margin:0 0 14px 0; font-size:13.5px; color:#475569;">Follow these steps once to set up the skill in your editor or desktop app.</p>
+
+      <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
+        <div style="font-size:13px; font-weight:700; color:#0F172A; margin-bottom:4px;">Step 1 &middot; Install the Skill</div>
+        <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155;">
+          <strong>Antigravity / Codex:</strong> Clone into <code style="background-color:#E2E8F0; padding:2px 5px; border-radius:4px; font-size:12px;">~/.agents/skills/ai-writing-sucks</code>
+        </p>
+        <div style="background-color:#0F172A; color:#E2E8F0; border-radius:8px; padding:10px 12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; overflow-x:auto; margin-bottom:8px;">
+          git clone https://github.com/gabrieltesser-debug/ai-writing-sucks ~/.agents/skills/ai-writing-sucks
         </div>
-        <div class="card">
-          <span class="tag tag-good">After (Human Rewrite)</span>
-          <p class="quote">
-            "Quick question on the Q3 rollout. Our current handoff takes three days, and I think we can cut it to one if we automate the intake step. Worth a 15-minute call Thursday?"
-          </p>
+        <p style="margin:0 0 6px 0; font-size:13.5px; color:#334155;">
+          <strong>Claude Code:</strong> Clone into <code style="background-color:#E2E8F0; padding:2px 5px; border-radius:4px; font-size:12px;">~/.claude/skills/ai-writing-sucks</code>
+        </p>
+        <p style="margin:0; font-size:13.5px; color:#334155;">
+          <strong>Claude Desktop:</strong> Download <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks/releases/tag/v1.0.0" style="color:#4F46E5; font-weight:600;">ai-writing-sucks-public.zip (v1.0.0)</a> and upload it in <strong>Settings &rarr; Capabilities &rarr; Skills</strong>.
+        </p>
+      </div>
+
+      <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px; margin-bottom:10px;">
+        <div style="font-size:13px; font-weight:700; color:#0F172A; margin-bottom:4px;">Step 2 &middot; Add Your Own Voice (No Wispr Flow Required)</div>
+        <p style="margin:0 0 6px 0; font-size:13.5px; color:#334155;">
+          Pick whichever method fits you best:
+        </p>
+        <ul style="margin:0; padding-left:18px; font-size:13.5px; color:#334155;">
+          <li style="margin-bottom:4px;"><strong>Paste 3–5 samples in chat:</strong> Ask <em>"Calibrate ai-writing-sucks to my writing style."</em></li>
+          <li style="margin-bottom:4px;"><strong>Scan local files:</strong> Run <code style="background-color:#E2E8F0; padding:1px 5px; border-radius:4px; font-size:12px;">python scripts/calibrate_voice.py --dir ./my-notes</code></li>
+          <li style="margin-bottom:4px;"><strong>5-Question Interview:</strong> No samples handy? Answer 5 quick questions in chat.</li>
+          <li style="margin-bottom:4px;"><strong>Wispr Flow (optional):</strong> Run <code style="background-color:#E2E8F0; padding:1px 5px; border-radius:4px; font-size:12px;">python scripts/extract_wispr_voice.py</code> locally.</li>
+          <li><strong>Manual template:</strong> Fill out <code style="background-color:#E2E8F0; padding:1px 5px; border-radius:4px; font-size:12px;">references/voice-profile-template.md</code>.</li>
+        </ul>
+      </div>
+
+      <div style="background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px 14px;">
+        <div style="font-size:13px; font-weight:700; color:#0F172A; margin-bottom:4px;">Step 3 &middot; Audit, Rewrite, or Lint Drafts</div>
+        <p style="margin:0 0 8px 0; font-size:13.5px; color:#334155;">
+          Ask your assistant to rewrite any email, LinkedIn post, YouTube script, or blog draft—or score a file directly with the built-in Python linter:
+        </p>
+        <div style="background-color:#0F172A; color:#E2E8F0; border-radius:8px; padding:10px 12px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px; overflow-x:auto;">
+          python scripts/lint_ai_tells.py path/to/draft.md
         </div>
       </div>
-    </section>
+    </div>
 
-    <section id="features">
-      <h2>What the skill actually does</h2>
-      <p class="sub">Built from 55+ academic, editorial, and linguistic sources on LLM writing patterns.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>5-Pass Anti-AI Rewrite</h3>
-          <p>Strips Tier 1/2 buzzwords, breaks "not just X, but Y" and 3-beat triplets, cuts weak intros/outros, and restores natural sentence burstiness.</p>
-        </div>
-        <div class="card">
-          <h3>Platform Guardrails</h3>
-          <p>Tailored rules for emails (&lt;90 words), LinkedIn (zero bro-etry), YouTube scripts (written for the ear), blogs, and Slack/DMs.</p>
-        </div>
-        <div class="card">
-          <h3>Built-in Linter</h3>
-          <p>Includes <code>lint_ai_tells.py</code>, a zero-dependency Python script that scores Tier-1/2 words, stock phrases, em dashes, and sentence variance.</p>
-        </div>
-      </div>
-    </section>
+    <!-- Platform Guardrails Table -->
+    <div style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px 18px; margin-bottom:16px;">
+      <h2 style="margin:0 0 10px 0; font-size:18px; color:#0F172A;">What It Fixes by Channel</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; font-size:13.5px;">
+        <tr style="background-color:#F8FAFC; border-bottom:1px solid #CBD5E1;">
+          <th align="left" style="padding:8px 10px; color:#0F172A; font-weight:700;">Channel</th>
+          <th align="left" style="padding:8px 10px; color:#0F172A; font-weight:700;">AI Habit Removed</th>
+          <th align="left" style="padding:8px 10px; color:#0F172A; font-weight:700;">Human Target</th>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:8px 10px; font-weight:600; color:#0F172A;">Email</td>
+          <td style="padding:8px 10px; color:#475569;">"I hope this finds you well", "Just circling back"</td>
+          <td style="padding:8px 10px; color:#0F172A;">&lt;90 words, lead with the ask</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:8px 10px; font-weight:600; color:#0F172A;">LinkedIn</td>
+          <td style="padding:8px 10px; color:#475569;">Bro-etry stacks, 3-beat staccato clichés</td>
+          <td style="padding:8px 10px; color:#0F172A;">One concrete story or lesson</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:8px 10px; font-weight:600; color:#0F172A;">YouTube</td>
+          <td style="padding:8px 10px; color:#475569;">"Without further ado, let's dive right in"</td>
+          <td style="padding:8px 10px; color:#0F172A;">Spoken hooks, immediate stakes</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:8px 10px; font-weight:600; color:#0F172A;">Blog</td>
+          <td style="padding:8px 10px; color:#475569;">"In today's fast-paced world...", "In conclusion"</td>
+          <td style="padding:8px 10px; color:#0F172A;">Clear stance, varied rhythm</td>
+        </tr>
+        <tr>
+          <td style="padding:8px 10px; font-weight:600; color:#0F172A;">Chat / Slack</td>
+          <td style="padding:8px 10px; color:#475569;">"Great question!", bullet-bloat sycophancy</td>
+          <td style="padding:8px 10px; color:#0F172A;">Direct, natural teammate tone</td>
+        </tr>
+      </table>
+    </div>
 
-    <section id="install">
-      <h2>How to install</h2>
-      <p class="sub">Works across Antigravity, Claude Code, Claude Desktop, and Codex.</p>
-      <div class="steps">
-        <div class="step">
-          <div class="step-title">1. Antigravity / Codex (Global)</div>
-          <p style="margin:0;color:var(--muted);font-size:14px;">Clone the repository into your global skills directory:</p>
-          <pre><code>git clone https://github.com/gabrieltesser-debug/ai-writing-sucks ~/.agents/skills/ai-writing-sucks</code></pre>
-        </div>
-        <div class="step">
-          <div class="step-title">2. Claude Code (Global)</div>
-          <p style="margin:0;color:var(--muted);font-size:14px;">Clone into Claude Code's skills folder:</p>
-          <pre><code>git clone https://github.com/gabrieltesser-debug/ai-writing-sucks ~/.claude/skills/ai-writing-sucks</code></pre>
-        </div>
-        <div class="step">
-          <div class="step-title">3. Claude Desktop</div>
-          <p style="margin:0;color:var(--muted);font-size:14px;">Download <code>ai-writing-sucks-public.zip</code> from Releases, then upload it in <strong>Settings / Customize &rarr; Capabilities &rarr; Skills</strong>.</p>
-        </div>
-      </div>
-    </section>
+    <!-- Glossary -->
+    <div style="background-color:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:20px 18px; margin-bottom:16px;">
+      <h2 style="margin:0 0 10px 0; font-size:18px; color:#0F172A;">Glossary</h2>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; font-size:13px;">
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td width="30%" style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">AI (Artificial Intelligence)</td>
+          <td style="padding:7px 8px; color:#475569;">Software systems that generate or edit text, often producing recognizable statistical patterns when left unguided.</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">LLM (Large Language Model)</td>
+          <td style="padding:7px 8px; color:#475569;">The predictive text models behind tools like ChatGPT and Claude that default to safe, high-probability phrasing.</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">CLI (Command-Line Interface)</td>
+          <td style="padding:7px 8px; color:#475569;">Terminal commands used here to run <code style="background-color:#F1F5F9; padding:1px 4px; border-radius:3px;">lint_ai_tells.py</code> and <code style="background-color:#F1F5F9; padding:1px 4px; border-radius:3px;">calibrate_voice.py</code> locally.</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">Burstiness</td>
+          <td style="padding:7px 8px; color:#475569;">Natural variation in sentence length—mixing short punches (&le;8 words) with longer thoughts (20+ words).</td>
+        </tr>
+        <tr style="border-bottom:1px solid #E2E8F0;">
+          <td style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">Contrastive Negation</td>
+          <td style="padding:7px 8px; color:#475569;">A repetitive AI sentence template such as <em>"It's not just X, it's Y."</em></td>
+        </tr>
+        <tr>
+          <td style="padding:7px 8px; font-weight:700; color:#0F172A; vertical-align:top;">MIT License</td>
+          <td style="padding:7px 8px; color:#475569;">A permissive open-source license allowing anyone to use, modify, and share this skill freely.</td>
+        </tr>
+      </table>
+    </div>
 
-    <section id="use">
-      <h2>How to use it</h2>
-      <p class="sub">Ask your assistant naturally, or run the included Python scripts directly.</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Rewrite a draft</h3>
-          <pre><code>"Use ai-writing-sucks to rewrite this email so it sounds human."</code></pre>
-        </div>
-        <div class="card">
-          <h3>Write clean from scratch</h3>
-          <pre><code>"Draft a 45-second YouTube hook on X using ai-writing-sucks."</code></pre>
-        </div>
-        <div class="card">
-          <h3>Lint any text file</h3>
-          <pre><code>python scripts/lint_ai_tells.py draft.md</code></pre>
-        </div>
-      </div>
-    </section>
+    <!-- Footer -->
+    <div style="text-align:center; font-size:12.5px; color:#64748B; padding:8px 0;">
+      AI Writing Sucks &middot; Open-Source Skill &middot; <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks" style="color:#4F46E5; text-decoration:none; font-weight:600;">github.com/gabrieltesser-debug/ai-writing-sucks</a>
+    </div>
 
-    <section id="voice">
-      <h2>Bring your own voice (no Wispr Flow required)</h2>
-      <p class="sub">Removing AI slop is step one. Matching how <em>you</em> actually talk is step two. Pick any option:</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>Paste 3–5 samples</h3>
-          <p>Drop a few real emails, Slack messages, or posts in chat and say: <em>"Calibrate ai-writing-sucks to my style."</em></p>
-        </div>
-        <div class="card">
-          <h3>Scan local .txt / .md files</h3>
-          <pre><code>python scripts/calibrate_voice.py --dir ./my-writing --out references/my-voice-profile.md</code></pre>
-        </div>
-        <div class="card">
-          <h3>5-Question Interview or Wispr Flow</h3>
-          <p>No samples handy? Answer 5 quick questions in chat, or run <code>extract_wispr_voice.py</code> locally on Wispr Flow.</p>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>MIT License &middot; AI Writing Sucks</span>
-      <span>Built for humans who want their writing back.</span>
-    </footer>
-  </main>
+  </div>
 </body>
 </html>

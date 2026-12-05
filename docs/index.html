@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Writing Sucks — Open-Source Anti-AI Writing Skill</title>
-  <meta name="description" content="Strip AI slop, ChatGPT tells, and robotic rhythm from your writing—and calibrate your assistant to match your real voice." />
+  <title>AI Writing Sucks | Open-Source Anti-AI Writing Skill</title>
+  <meta name="description" content="Strip ChatGPT tells and robotic rhythm from your drafts, then train your assistant on your actual voice." />
   <style>
     :root {
       --bg: #0b1120;
       --surface: #111827;
-      --surface-2: #1e293b;
-      --border: #283548;
+      --surface-2: #1a2234;
+      --border: #232d40;
       --text: #f8fafc;
       --muted: #94a3b8;
       --primary: #6366f1;
       --primary-hover: #818cf8;
-      --cyan: #22d3ee;
       --bad: #f87171;
       --bad-bg: rgba(248, 113, 113, 0.12);
       --good: #34d399;
@@ -28,127 +27,133 @@
     body {
       margin: 0;
       font-family: var(--sans);
-      background: radial-gradient(circle at 15% 0%, #1e1b4b 0%, var(--bg) 42%);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
     a { color: var(--text); }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 20px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px; }
 
+    /* Sticky Header */
     header {
-      position: sticky; top: 0; z-index: 20;
+      position: sticky; top: 0; z-index: 30;
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 17, 32, 0.85);
-      backdrop-filter: blur(12px);
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
     }
     .nav {
       display: flex; justify-content: space-between; align-items: center;
       padding: 14px 0; gap: 16px;
     }
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 700; font-size: 16px; text-decoration: none; letter-spacing: -0.02em;
+      font-weight: 700; font-size: 15.5px; text-decoration: none;
+      letter-spacing: -0.02em; white-space: nowrap;
     }
-    .badge {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      padding: 3px 9px; border-radius: 999px;
-      background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+    .nav-links {
+      display: flex; align-items: center; gap: 18px;
+      font-size: 13.5px; overflow-x: auto; white-space: nowrap;
     }
-    .nav-links { display: flex; gap: 20px; font-size: 14px; overflow-x: auto; white-space: nowrap; }
-    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 4px 0;
+      border-bottom: 2px solid transparent; transition: color 0.15s ease, border-color 0.15s ease;
+    }
     .nav-links a:hover { color: var(--text); }
+    .nav-links a.active { color: var(--text); border-bottom-color: var(--primary); }
+    .nav-gh { color: var(--text) !important; font-weight: 600; }
 
-    .hero { padding: 68px 0 48px; }
+    /* Sections & Scroll Offset */
+    section {
+      padding: 48px 0;
+      border-top: 1px solid var(--border);
+      scroll-margin-top: 68px;
+    }
+    .hero { padding: 64px 0 44px; border-top: none; }
     .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 3.7rem);
-      line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 16px; max-width: 15ch;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      line-height: 1.06; letter-spacing: -0.03em; margin: 0 0 14px; max-width: 14ch;
     }
-    .hero p { font-size: 1.12rem; color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .hero p { font-size: 1.1rem; color: var(--muted); max-width: 54ch; margin: 0 0 26px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 14.5px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14.5px;
       text-decoration: none; border: 1px solid var(--border); background: var(--surface);
-      cursor: pointer; color: var(--text); transition: all 0.15s ease;
+      cursor: pointer; color: var(--text); transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { border-color: #475569; transform: translateY(-1px); }
+    .btn:hover { border-color: #475569; }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
-    }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-    }
-    .kpi-val { font-size: 1.4rem; font-weight: 800; color: var(--cyan); line-height: 1.2; }
-    .kpi-lbl { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+    h2 { font-size: 1.55rem; letter-spacing: -0.02em; margin: 0 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 24px; max-width: 58ch; font-size: 15px; }
 
-    section { padding: 48px 0; border-top: 1px solid var(--border); }
-    h2 { font-size: 1.65rem; letter-spacing: -0.02em; margin: 0 0 8px; }
-    .sub { color: var(--muted); margin: 0 0 24px; max-width: 64ch; font-size: 15px; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    /* Before / After */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
     }
-    .card h3 { margin: 0 0 8px; font-size: 1.05rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-
     .tag {
       display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; padding: 4px 8px; border-radius: 6px; margin-bottom: 10px;
+      letter-spacing: 0.06em; padding: 3px 8px; border-radius: 6px; margin-bottom: 10px;
     }
     .tag-bad { background: var(--bad-bg); color: var(--bad); }
     .tag-good { background: var(--good-bg); color: var(--good); }
     .bad-word { color: var(--bad); text-decoration: underline wavy rgba(248, 113, 113, 0.7); font-weight: 600; }
+    .quote { margin: 0; font-size: 14.5px; color: #e2e8f0; }
 
-    /* Interactive Linter Demo */
-    .linter-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    /* Section Prev/Next Nav */
+    .sec-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 24px; padding-top: 14px; border-top: 1px dashed rgba(35, 45, 64, 0.7);
+      font-size: 13px;
     }
-    .linter-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .sec-nav a, .sec-nav button {
+      color: var(--muted); text-decoration: none; background: none; border: none;
+      padding: 0; font: inherit; cursor: pointer;
+    }
+    .sec-nav a:hover, .sec-nav button:hover { color: var(--text); }
+
+    /* Live Linter */
+    .linter-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
     .chip {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
       padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .chip:hover { border-color: var(--primary); }
     textarea {
-      width: 100%; min-height: 115px; resize: vertical;
-      background: #090e1a; color: var(--text); border: 1px solid var(--border);
+      width: 100%; min-height: 110px; resize: vertical;
+      background: #080d18; color: var(--text); border: 1px solid var(--border);
       border-radius: 10px; padding: 12px 14px; font-family: var(--sans); font-size: 14.5px; line-height: 1.55;
     }
     textarea:focus { outline: none; border-color: var(--primary); }
     .metrics-bar {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px;
     }
-    .metric {
-      background: var(--surface-2); border-radius: 10px; padding: 10px 12px;
-    }
-    .metric-k { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .metric-v { font-size: 16px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+    .metric { background: var(--surface-2); border-radius: 9px; padding: 10px 12px; }
+    .metric-k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-v { font-size: 15.5px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
     .hits-list { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
     .hit-pill {
       display: inline-block; background: var(--bad-bg); color: var(--bad);
       padding: 2px 8px; border-radius: 999px; font-family: var(--mono); font-size: 12px; margin: 2px 4px 2px 0;
     }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px; overflow-x: auto; }
+    /* Install Tabs */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 16px; overflow-x: auto; }
     .tab-btn {
       background: transparent; color: var(--muted); border: 1px solid transparent;
-      padding: 7px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      padding: 6px 13px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--border); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
+    .tab-panel p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
     .code-wrap { position: relative; margin-top: 10px; }
     pre {
-      background: #090e1a; border: 1px solid var(--border); border-radius: 10px;
-      padding: 14px 72px 14px 14px; overflow-x: auto; font-family: var(--mono);
+      background: #080d18; border: 1px solid var(--border); border-radius: 9px;
+      padding: 13px 68px 13px 14px; overflow-x: auto; font-family: var(--mono);
       font-size: 13px; color: #e2e8f0; margin: 0;
     }
     .copy-btn {
@@ -160,94 +165,115 @@
     code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2); padding: 2px 6px; border-radius: 5px; }
     pre code { background: none; padding: 0; }
 
+    /* De-boxed Voice Columns */
+    .voice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    .voice-item { padding-top: 14px; border-top: 1px solid var(--border); }
+    .voice-item h3 { margin: 0 0 6px; font-size: 1rem; }
+    .voice-item p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* De-boxed Channels Table */
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    td:nth-child(2) { color: var(--muted); }
+
+    /* Floating Back to Top Pill */
+    #top-pill {
+      position: fixed; right: 20px; bottom: 20px; z-index: 40;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      text-decoration: none; opacity: 0; pointer-events: none;
+      transform: translateY(8px); transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.15s ease;
+    }
+    #top-pill.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #top-pill:hover { border-color: var(--primary); }
 
     footer {
       border-top: 1px solid var(--border); padding: 28px 0 44px;
       color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
   </style>
 </head>
-<body>
+<body id="top">
   <header>
     <div class="wrap nav">
-      <a class="brand" href="#">
-        <span>AI Writing Sucks</span>
-        <span class="badge">Open-Source Skill</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#demo">Live Linter</a>
-        <a href="#install">Install</a>
-        <a href="#voice">Your Voice</a>
-        <a href="#channels">Channels</a>
+      <a class="brand" href="#top">AI Writing Sucks</a>
+      <nav class="nav-links" aria-label="Section navigation">
+        <a href="#before-after" data-sec="before-after">Example</a>
+        <a href="#demo" data-sec="demo">Linter</a>
+        <a href="#install" data-sec="install">Install</a>
+        <a href="#voice" data-sec="voice">Your Voice</a>
+        <a href="#channels" data-sec="channels">Channels</a>
+        <a class="nav-gh" href="https://github.com/gabrieltesser-debug/ai-writing-sucks" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero" style="border-top:none;">
+    <section class="hero">
       <h1>Stop sounding like ChatGPT.</h1>
       <p>
-        <strong>AI Writing Sucks</strong> is an open-source skill for Antigravity, Claude Code, Claude Desktop, and Codex. It strips predictable AI buzzwords, robotic symmetry, and hollow intros—then learns how <em>you</em> actually write.
+        An open-source skill for Antigravity, Claude, and Codex. Cuts the buzzwords, fixes the robotic cadence, and learns how you actually write.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="#install">Install the Skill</a>
-        <a class="btn" href="#demo">Try the Live Linter</a>
-        <a class="btn" href="https://github.com/gabrieltesser-debug/ai-writing-sucks" target="_blank" rel="noopener">GitHub Repo</a>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-val">55+</div><div class="kpi-lbl">Research &amp; linguistic sources</div></div>
-        <div class="kpi"><div class="kpi-val">5-Pass</div><div class="kpi-lbl">Anti-AI rewrite workflow</div></div>
-        <div class="kpi"><div class="kpi-val">5 Ways</div><div class="kpi-lbl">Personal voice calibration</div></div>
-        <div class="kpi"><div class="kpi-val">0 Deps</div><div class="kpi-lbl">Python linter &amp; calibrator</div></div>
+        <a class="btn btn-primary" href="#install">Install</a>
+        <a class="btn" href="#demo">Try the linter</a>
       </div>
     </section>
 
     <section id="before-after">
-      <h2>Spot the difference in 5 seconds</h2>
-      <p class="sub">Readers flag synthetic prose instantly from uniform sentence length, corporate filler, contrastive negations, and fake politeness.</p>
+      <h2>You can smell it in three words.</h2>
+      <p class="sub">Uniform sentences, fake warmth, and words nobody says out loud.</p>
       <div class="grid-2">
         <div class="card">
-          <span class="tag tag-bad">Before &middot; Typical AI Slop</span>
-          <p style="color:#e2e8f0;">
+          <span class="tag tag-bad">Before &middot; Default AI</span>
+          <p class="quote">
             "I hope this email finds you well. In today's fast-paced landscape, it is <span class="bad-word">crucial</span> to <span class="bad-word">delve</span> into <span class="bad-word">seamless</span> workflows. It's not just about speed—it's about <span class="bad-word">leveraging</span> <span class="bad-word">robust</span> systems to <span class="bad-word">unlock</span> growth. Please do not hesitate to reach out."
           </p>
         </div>
         <div class="card">
-          <span class="tag tag-good">After &middot; Human Rewrite</span>
-          <p style="color:#e2e8f0;">
-            "Quick question on the Q3 rollout. Our current handoff takes three days, and I think we can cut it to one if we automate the intake step. Worth a 15-minute call Thursday?"
+          <span class="tag tag-good">After &middot; Human</span>
+          <p class="quote">
+            "Quick question on the Q3 rollout. Our handoff takes three days right now. Automating intake cuts it to one. Worth 15 minutes Thursday?"
           </p>
         </div>
+      </div>
+      <div class="sec-nav">
+        <button type="button" onclick="sendToLinter('ai')">Test this AI draft in the linter &darr;</button>
+        <a href="#demo">Next: Live linter &rarr;</a>
       </div>
     </section>
 
     <section id="demo">
-      <h2>Live AI-Tells Linter</h2>
-      <p class="sub">Paste any paragraph below to test the exact checks from <code>scripts/lint_ai_tells.py</code> right in your browser.</p>
-      <div class="linter-box">
+      <h2>Test your draft</h2>
+      <p class="sub">Runs the exact checks from <code>scripts/lint_ai_tells.py</code> in your browser. Nothing leaves the page.</p>
+      <div class="card">
         <div class="linter-controls">
-          <button class="chip" type="button" onclick="loadSample('ai')">Load AI Slop Sample</button>
-          <button class="chip" type="button" onclick="loadSample('human')">Load Human Sample</button>
+          <button class="chip" type="button" onclick="loadSample('ai')">AI sample</button>
+          <button class="chip" type="button" onclick="loadSample('human')">Human sample</button>
           <button class="chip" type="button" onclick="document.getElementById('draft').value=''; runLint();">Clear</button>
         </div>
-        <textarea id="draft" oninput="runLint()" placeholder="Paste an email, LinkedIn post, or paragraph here..."></textarea>
+        <textarea id="draft" oninput="runLint()" placeholder="Paste an email, post, or paragraph..."></textarea>
         <div class="metrics-bar">
           <div class="metric"><div class="metric-k">Words / Sentences</div><div class="metric-v" id="m-ws">0 / 0</div></div>
-          <div class="metric"><div class="metric-k">Burstiness (Std Dev)</div><div class="metric-v" id="m-std">0.0w</div></div>
-          <div class="metric"><div class="metric-k">Short (&le;8w)</div><div class="metric-v" id="m-short">0</div></div>
-          <div class="metric"><div class="metric-k">Em Dashes / Clichés</div><div class="metric-v" id="m-cliche">0 / 0</div></div>
+          <div class="metric"><div class="metric-k">Burstiness</div><div class="metric-v" id="m-std">0.0w</div></div>
+          <div class="metric"><div class="metric-k">Short (&lt;=8w)</div><div class="metric-v" id="m-short">0</div></div>
+          <div class="metric"><div class="metric-k">Em dashes / Clichés</div><div class="metric-v" id="m-cliche">0 / 0</div></div>
         </div>
-        <div class="hits-list" id="m-hits">Flagged AI words will appear here.</div>
+        <div class="hits-list" id="m-hits">Flagged words show up here.</div>
+      </div>
+      <div class="sec-nav">
+        <a href="#before-after">&larr; Back to example</a>
+        <a href="#install">Next: Install &rarr;</a>
       </div>
     </section>
 
     <section id="install">
-      <h2>Install in 30 seconds</h2>
-      <p class="sub">Pick your AI tool below.</p>
+      <h2>Install</h2>
+      <p class="sub">Takes ten seconds. Pick your tool.</p>
       <div class="card">
         <div class="tabs">
           <button class="tab-btn active" type="button" onclick="switchTab('t-agy', this)">Antigravity / Codex</button>
@@ -256,7 +282,7 @@
         </div>
 
         <div id="t-agy" class="tab-panel active">
-          <p>Clone into your global <code>~/.agents/skills/</code> directory:</p>
+          <p>Clone into <code>~/.agents/skills/</code>:</p>
           <div class="code-wrap">
             <pre><code id="cmd-agy">git clone https://github.com/gabrieltesser-debug/ai-writing-sucks ~/.agents/skills/ai-writing-sucks</code></pre>
             <button class="copy-btn" type="button" onclick="copyCode('cmd-agy', this)">Copy</button>
@@ -264,7 +290,7 @@
         </div>
 
         <div id="t-cc" class="tab-panel">
-          <p>Clone into Claude Code's global skills folder:</p>
+          <p>Clone into <code>~/.claude/skills/</code>:</p>
           <div class="code-wrap">
             <pre><code id="cmd-cc">git clone https://github.com/gabrieltesser-debug/ai-writing-sucks ~/.claude/skills/ai-writing-sucks</code></pre>
             <button class="copy-btn" type="button" onclick="copyCode('cmd-cc', this)">Copy</button>
@@ -272,58 +298,72 @@
         </div>
 
         <div id="t-cd" class="tab-panel">
-          <p>Download <code>ai-writing-sucks-public.zip</code> from the <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0 Release</a>, then upload it under <strong>Settings &rarr; Capabilities &rarr; Skills</strong>.</p>
+          <p>Download <code>ai-writing-sucks-public.zip</code> from <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0 Release</a>, then upload under <strong>Settings &rarr; Capabilities &rarr; Skills</strong>.</p>
         </div>
+      </div>
+      <div class="sec-nav">
+        <a href="#demo">&larr; Back to linter</a>
+        <a href="#voice">Next: Your voice &rarr;</a>
       </div>
     </section>
 
     <section id="voice">
-      <h2>Bring your own voice (no Wispr Flow required)</h2>
-      <p class="sub">Removing AI tells is step one. Matching how <em>you</em> actually write is step two. Pick any path:</p>
-      <div class="grid-3">
-        <div class="card">
-          <h3>1. Paste 3–5 samples</h3>
-          <p>Drop a few real emails, Slack messages, or posts in chat and say: <em>"Calibrate ai-writing-sucks to my style."</em></p>
+      <h2>Sound like you, not a generic human</h2>
+      <p class="sub">Killing AI tells gets you halfway. Teach it your actual cadence three ways:</p>
+      <div class="voice-grid">
+        <div class="voice-item">
+          <h3>1. Paste 3 to 5 samples</h3>
+          <p>Drop a few real emails or Slack messages in chat and say: <em>"Calibrate ai-writing-sucks to my style."</em></p>
         </div>
-        <div class="card">
-          <h3>2. Scan local .txt / .md files</h3>
-          <p style="margin-bottom:10px;">Run the local calibrator on any folder of notes, emails, or drafts:</p>
+        <div class="voice-item">
+          <h3>2. Point it at a folder</h3>
+          <p>Scan local <code>.txt</code> or <code>.md</code> drafts with the local script:</p>
           <div class="code-wrap">
             <pre><code id="cmd-cal">python scripts/calibrate_voice.py --dir ./my-writing --out references/my-voice-profile.md</code></pre>
             <button class="copy-btn" type="button" onclick="copyCode('cmd-cal', this)">Copy</button>
           </div>
         </div>
-        <div class="card">
-          <h3>3. Interview or Wispr Flow</h3>
-          <p>No samples handy? Answer 5 quick questions in chat, fill <code>voice-profile-template.md</code>, or run <code>extract_wispr_voice.py</code> locally.</p>
+        <div class="voice-item">
+          <h3>3. Five quick questions</h3>
+          <p>No samples handy? Answer 5 prompts in chat, fill <code>voice-profile-template.md</code>, or import from Wispr Flow.</p>
         </div>
+      </div>
+      <div class="sec-nav">
+        <a href="#install">&larr; Back to install</a>
+        <a href="#channels">Next: Channel rules &rarr;</a>
       </div>
     </section>
 
     <section id="channels">
-      <h2>Channel guardrails</h2>
-      <p class="sub">Built-in rules for the five places AI writing stands out the most.</p>
-      <div class="card" style="overflow-x:auto;">
+      <h2>Channel rules</h2>
+      <p class="sub">Five places where AI prose gives itself away.</p>
+      <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Channel</th><th>AI Habit Removed</th><th>Human Target</th></tr>
+            <tr><th>Channel</th><th>Cut</th><th>Aim for</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>Email</strong></td><td>"I hope this finds you well", "Just circling back"</td><td>&lt;90 words, lead with the ask</td></tr>
-            <tr><td><strong>LinkedIn</strong></td><td>Bro-etry stacks, 3-beat staccato clichés</td><td>One concrete story or lesson</td></tr>
-            <tr><td><strong>YouTube</strong></td><td>"Without further ado, let's dive right in"</td><td>Spoken hooks, immediate stakes</td></tr>
-            <tr><td><strong>Blog</strong></td><td>"In today's fast-paced world...", "In conclusion"</td><td>Clear stance, varied rhythm</td></tr>
-            <tr><td><strong>Chat / Slack</strong></td><td>"Great question!", bullet-bloat sycophancy</td><td>Direct, natural teammate tone</td></tr>
+            <tr><td><strong>Email</strong></td><td>"I hope this finds you well", "Just circling back"</td><td>Under 90 words. Ask first.</td></tr>
+            <tr><td><strong>LinkedIn</strong></td><td>One-line bro-etry, three-beat lists</td><td>One concrete story or point</td></tr>
+            <tr><td><strong>YouTube</strong></td><td>"Without further ado, let's dive in"</td><td>Spoken hook, immediate stakes</td></tr>
+            <tr><td><strong>Blog</strong></td><td>"In today's fast-paced world", "In conclusion"</td><td>Clear stance, uneven rhythm</td></tr>
+            <tr><td><strong>Slack / Chat</strong></td><td>"Great question!", unsolicited bullet lists</td><td>A normal coworker</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="sec-nav">
+        <a href="#voice">&larr; Back to your voice</a>
+        <a href="#top">Back to top &uarr;</a>
       </div>
     </section>
 
     <footer>
-      <span>MIT License &middot; AI Writing Sucks</span>
+      <span>MIT License &middot; AI Writing Sucks &middot; Written without "delve".</span>
       <a href="https://github.com/gabrieltesser-debug/ai-writing-sucks" target="_blank" rel="noopener">github.com/gabrieltesser-debug/ai-writing-sucks</a>
     </footer>
   </main>
+
+  <a id="top-pill" href="#top" aria-label="Back to top">&uarr; Top</a>
 
   <script>
     const TIER1 = ["delve","delves","delving","delved","underscore","underscores","underscoring","showcase","showcases","showcasing","tapestry","realm","testament","beacon","sentinel","interplay","labyrinth","symphony","intricacies","intricate","myriad","plethora","cornerstone","pivotal","meticulous","meticulously","multifaceted","nuanced","commendable","paramount","burgeoning","quintessential","groundbreaking","embark","spearhead","bolster","bolstered","garner","revolutionize"];
@@ -363,9 +403,9 @@
 
       const hitsEl = document.getElementById("m-hits");
       if (!text.trim()) {
-        hitsEl.textContent = "Flagged AI words will appear here.";
+        hitsEl.textContent = "Flagged words show up here.";
       } else if (allHits.length === 0 && phraseHits === 0) {
-        hitsEl.innerHTML = `<span style="color:var(--good);font-weight:600;">Clean! No Tier-1/2 buzzwords or stock AI phrases detected.</span>`;
+        hitsEl.innerHTML = `<span style="color:var(--good);font-weight:600;">Clean. Sounds like a person wrote this.</span>`;
       } else {
         hitsEl.innerHTML = `<strong>Flagged words (${allHits.length}):</strong> ` +
           allHits.map(w => `<span class="hit-pill">${w}</span>`).join("");
@@ -375,9 +415,15 @@
     function loadSample(type) {
       const el = document.getElementById("draft");
       el.value = type === "ai"
-        ? "I hope this email finds you well. In today's fast-paced landscape, it is crucial to delve into seamless workflows. It's not just about speed—it's about leveraging robust systems to unlock unprecedented growth. Please do not hesitate to reach out."
-        : "Quick question on the Q3 rollout. Our current handoff takes three days, and I think we can cut it to one if we automate the intake step. Worth a 15-minute call Thursday?";
+        ? "I hope this email finds you well. In today's fast-paced landscape, it is crucial to delve into seamless workflows. It's not just about speed—it's about leveraging robust systems to unlock growth. Please do not hesitate to reach out."
+        : "Quick question on the Q3 rollout. Our handoff takes three days right now. Automating intake cuts it to one. Worth 15 minutes Thursday?";
       runLint();
+    }
+
+    function sendToLinter(type) {
+      loadSample(type);
+      document.getElementById("demo").scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => document.getElementById("draft").focus({ preventScroll: true }), 400);
     }
 
     function switchTab(id, btn) {
@@ -391,10 +437,28 @@
       const txt = document.getElementById(id).textContent;
       navigator.clipboard.writeText(txt).then(() => {
         const prev = btn.textContent;
-        btn.textContent = "Copied!";
+        btn.textContent = "Copied";
         setTimeout(() => btn.textContent = prev, 1500);
       });
     }
+
+    // Active section highlight in sticky nav
+    const navLinks = Array.from(document.querySelectorAll(".nav-links a[data-sec]"));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(a => a.classList.toggle("active", a.dataset.sec === id));
+        }
+      });
+    }, { rootMargin: "-25% 0px -60% 0px" });
+    document.querySelectorAll("section[id]").forEach(sec => observer.observe(sec));
+
+    // Floating back-to-top pill visibility
+    const topPill = document.getElementById("top-pill");
+    window.addEventListener("scroll", () => {
+      topPill.classList.toggle("visible", window.scrollY > 320);
+    }, { passive: true });
 
     loadSample("ai");
   </script>
